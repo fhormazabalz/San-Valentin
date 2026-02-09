@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💘 San Valentín</title>
+  <style>
+    :root{
+      --bg1:#ffdde1;
+      --bg2:#ee9ca7;
+      --card:#ffffffcc;
+      --text:#2a2a2a;
+      --yes:#ff4d6d;
+      --yes2:#ff758f;
+      --no:#6c757d;
+      --shadow: 0 20px 50px rgba(0,0,0,.18);
+    }
+    *{box-sizing:border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(1200px 700px at 20% 10%, #fff 0%, transparent 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+    .hearts{
+      position:fixed; inset:0; pointer-events:none; opacity:.35;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,.55) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 30%, rgba(255,255,255,.35) 0 3px, transparent 4px),
+        radial-gradient(circle at 30% 80%, rgba(255,255,255,.45) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 85%, rgba(255,255,255,.30) 0 4px, transparent 5px);
+      filter: blur(.2px);
+      animation: floatBg 6s ease-in-out infinite alternate;
+    }
+    @keyframes floatBg{
+      from{ transform: translateY(0px); }
+      to{ transform: translateY(-12px); }
+    }
+
+    .card{
+      width:min(520px, 92vw);
+      padding:28px 22px;
+      border-radius:26px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.65);
+      text-align:center;
+      position:relative;
+    }
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.7);
+      border:1px solid rgba(255,255,255,.9);
+      font-weight:600;
+      color:#c9184a;
+      margin-bottom:14px;
+    }
+    h1{
+      margin: 10px 0 6px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      color: var(--text);
+      letter-spacing:.2px;
+    }
+    p{
+      margin: 0 0 18px;
+      color: rgba(0,0,0,.62);
+      font-size: 14px;
+    }
+
+    .buttons{
+      margin-top:12px;
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      position:relative;
+    }
+    button{
+      border:0;
+      cursor:pointer;
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 140px;
+      transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+    button:active{ transform: scale(.98); }
+
+    .yes{
+      background: linear-gradient(135deg, var(--yes), var(--yes2));
+      color:white;
+      box-shadow: 0 12px 28px rgba(255,77,109,.35);
+    }
+    .no{
+      background: rgba(108,117,125,.14);
+      color: #333;
+      border: 1px solid rgba(108,117,125,.35);
+    }
+
+    .shake{
+      animation: shake .35s ease-in-out;
+    }
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-10px)}
+      50%{transform:translateX(10px)}
+      75%{transform:translateX(-6px)}
+      100%{transform:translateX(0)}
+    }
+
+    .big-love{
+      font-size: clamp(22px, 3.8vw, 34px);
+      color:#c9184a;
+      font-weight: 900;
+      margin-top: 8px;
+      line-height: 1.15;
+    }
+
+    .mini{
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(0,0,0,.55);
+    }
+
+    /* corazoncito arriba */
+    .corner-heart{
+      position:absolute;
+      top:-12px; right:18px;
+      width:48px; height:48px;
+      border-radius: 18px;
+      display:grid; place-items:center;
+      background: rgba(255,255,255,.78);
+      border:1px solid rgba(255,255,255,.9);
+      box-shadow: 0 10px 25px rgba(0,0,0,.10);
+      transform: rotate(6deg);
+      font-size: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts"></div>
+
+  <main class="card" id="card">
+    <div class="corner-heart">💖</div>
+    <div class="badge">💘 Mini app romántica</div>
+    <h1 id="question">¿Quieres ser mi San Valentín?</h1>
+    <p id="hint">Presiona “Sí” para avanzar 💞</p>
+
+    <div class="buttons">
+      <button class="yes" id="yesBtn">Sí</button>
+      <button class="no" id="noBtn">No</button>
+    </div>
+
+    <div class="mini" id="miniText"></div>
+  </main>
+
+  <script>
+    const steps = [
+      "¿Quieres ser mi San Valentín?",
+      "¿Estás segura?",
+      "¿100% segura?",
+      "¿1000% segura?"
+    ];
+
+    const finalMsg = "Nos vemos en Argentina. Te amo";
+
+    let stepIndex = 0;
+
+    const questionEl = document.getElementById("question");
+    const hintEl = document.getElementById("hint");
+    const miniEl = document.getElementById("miniText");
+    const cardEl = document.getElementById("card");
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+
+    const noPhrases = [
+      "👀 ¿Seguro que era “No”?",
+      "🙈 Intenta otra vez…",
+      "😌 Te espero…",
+      "💞 Dale, tú puedes…",
+      "😏 Yo creo que querías decir “Sí”."
+    ];
+
+    function render(){
+      if(stepIndex < steps.length){
+        questionEl.textContent = steps[stepIndex];
+        hintEl.textContent = "Presiona “Sí” para avanzar 💞";
+        miniEl.textContent = "";
+        yesBtn.style.display = "";
+        noBtn.style.display = "";
+      } else {
+        questionEl.textContent = "";
+        hintEl.textContent = "";
+        miniEl.innerHTML = `<div class="big-love">💖 ${finalMsg} 💖</div>`;
+        // opcional: ocultar botones al final
+        yesBtn.style.display = "none";
+        noBtn.style.display = "none";
+      }
+    }
+
+    function shake(){
+      cardEl.classList.remove("shake");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("shake");
+    }
+
+    function handleNo(){
+      // misma pregunta (no cambia stepIndex)
+      shake();
+      const phrase = noPhrases[Math.floor(Math.random()*noPhrases.length)];
+      miniEl.textContent = phrase;
+
+      // “No” se vuelve más pequeño para hacerlo tierno (opcional)
+      const current = parseFloat(getComputedStyle(noBtn).transform.split(",")[0]) || 1;
+      noBtn.style.opacity = "0.9";
+      noBtn.style.transform = "scale(0.96)";
+      setTimeout(()=>{ noBtn.style.transform = "scale(1)"; }, 120);
+    }
+
+    function handleYes(){
+      stepIndex++;
+      render();
+    }
+
+    noBtn.addEventListener("click", handleNo);
+    yesBtn.addEventListener("click", handleYes);
+
+    render();
+  </script>
+</body>
+</html>
